@@ -39,12 +39,14 @@ class NotificationService {
   Future<void> init() async {
     if (_ready) return;
     tzdata.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation(await FlutterTimezone.getLocalTimezone()));
+    tz.setLocalLocation(
+        tz.getLocation(await FlutterTimezone.getLocalTimezone()));
     await _plugin.initialize(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_stat_nudge'),
       ),
-      onDidReceiveNotificationResponse: (_) {}, // a plain tap just opens the app
+      onDidReceiveNotificationResponse:
+          (_) {}, // a plain tap just opens the app
       onDidReceiveBackgroundNotificationResponse: notificationBackground,
     );
     _ready = true;
@@ -65,7 +67,8 @@ class NotificationService {
       await svc.schedule(next);
     } else {
       final until = await svc.snooze(task, 10);
-      await repo.upsert(task.copyWith(snoozedUntil: until)); // local only, not synced
+      await repo
+          .upsert(task.copyWith(snoozedUntil: until)); // local only, not synced
     }
     await WidgetService.push(await repo.all());
   }
@@ -100,11 +103,24 @@ class NotificationService {
 
   NotificationDetails _details(Task t) {
     final (id, name, importance, priority) = switch (t.priority) {
-      TaskPriority.immediate =>
-        ('nudge_immediate', 'Immediate', Importance.max, Priority.max),
-      TaskPriority.high =>
-        ('nudge_high', 'High priority', Importance.high, Priority.high),
-      _ => ('nudge_default', 'Reminders', Importance.defaultImportance, Priority.defaultPriority),
+      TaskPriority.immediate => (
+          'nudge_immediate',
+          'Immediate',
+          Importance.max,
+          Priority.max
+        ),
+      TaskPriority.high => (
+          'nudge_high',
+          'High priority',
+          Importance.high,
+          Priority.high
+        ),
+      _ => (
+          'nudge_default',
+          'Reminders',
+          Importance.defaultImportance,
+          Priority.defaultPriority
+        ),
     };
     return NotificationDetails(
       android: AndroidNotificationDetails(
@@ -115,7 +131,8 @@ class NotificationService {
         category: AndroidNotificationCategory.reminder,
         actions: const [
           AndroidNotificationAction('done', 'Done', cancelNotification: true),
-          AndroidNotificationAction('snooze', 'Snooze 10 min', cancelNotification: true),
+          AndroidNotificationAction('snooze', 'Snooze 10 min',
+              cancelNotification: true),
         ],
       ),
     );
@@ -130,7 +147,8 @@ class NotificationService {
   }
 
   Future<void> _zoned(int id, String title, String body, DateTime at, Task t,
-      AndroidScheduleMode mode, {DateTimeComponents? match}) {
+      AndroidScheduleMode mode,
+      {DateTimeComponents? match}) {
     return _plugin.zonedSchedule(
       id,
       title,
@@ -154,7 +172,11 @@ class NotificationService {
 
     final now = DateTime.now();
     var fire = due.subtract(Duration(minutes: t.remindBefore));
-    final step = switch (t.repeat) { Repeat.daily => 1, Repeat.weekly => 7, Repeat.none => 0 };
+    final step = switch (t.repeat) {
+      Repeat.daily => 1,
+      Repeat.weekly => 7,
+      Repeat.none => 0
+    };
 
     if (step == 0) {
       if (fire.isBefore(now)) {
@@ -163,7 +185,8 @@ class NotificationService {
       }
     } else {
       while (!fire.isAfter(now)) {
-        fire = DateTime(fire.year, fire.month, fire.day + step, fire.hour, fire.minute);
+        fire = DateTime(
+            fire.year, fire.month, fire.day + step, fire.hour, fire.minute);
       }
     }
 
@@ -191,7 +214,8 @@ class NotificationService {
     await _plugin.cancel(t.notifBase + 1);
     await _plugin.cancel(t.notifBase + 2);
     final until = DateTime.now().add(Duration(minutes: minutes));
-    await _zoned(t.notifBase + 3, t.title, 'Snoozed · ${t.category}', until, t, await _mode(t));
+    await _zoned(t.notifBase + 3, t.title, 'Snoozed · ${t.category}', until, t,
+        await _mode(t));
     return until;
   }
 }

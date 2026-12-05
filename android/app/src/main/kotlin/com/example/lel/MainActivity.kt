@@ -1,4 +1,4 @@
-package com.example.lel
+package com.example.
 
 import io.flutter.embedding.android.FlutterActivity
 
