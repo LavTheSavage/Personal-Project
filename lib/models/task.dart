@@ -38,6 +38,7 @@ class Task {
     required this.updatedAt,
     this.isDeleted = false,
     required this.notifBase,
+    this.snoozedUntil,
   });
 
   final String id;
@@ -54,6 +55,9 @@ class Task {
   final DateTime updatedAt;
   final bool isDeleted;
   final int notifBase; // reserves notifBase .. notifBase + 3 for notifications
+  final DateTime? snoozedUntil; // this phone only, never synced
+
+  bool get isSnoozed => snoozedUntil != null && snoozedUntil!.isAfter(DateTime.now());
 
   factory Task.create({
     required String title,
@@ -95,6 +99,8 @@ class Task {
     bool clearDoneAt = false,
     DateTime? updatedAt,
     bool? isDeleted,
+    DateTime? snoozedUntil,
+    bool clearSnooze = false,
   }) =>
       Task(
         id: id,
@@ -111,20 +117,21 @@ class Task {
         updatedAt: updatedAt ?? this.updatedAt,
         isDeleted: isDeleted ?? this.isDeleted,
         notifBase: notifBase,
+        snoozedUntil: clearSnooze ? null : (snoozedUntil ?? this.snoozedUntil),
       );
 
   /// One-off tasks become done. Recurring tasks roll to the next occurrence.
   Task completed() {
     final now = DateTime.now();
     if (repeat == Repeat.none || dueAt == null) {
-      return copyWith(done: true, doneAt: now, updatedAt: now);
+      return copyWith(done: true, doneAt: now, updatedAt: now, clearSnooze: true);
     }
     final step = repeat == Repeat.daily ? 1 : 7;
     var next = _plusDays(dueAt!, step);
     while (next.isBefore(now)) {
       next = _plusDays(next, step);
     }
-    return copyWith(dueAt: next, updatedAt: now);
+    return copyWith(dueAt: next, updatedAt: now, clearSnooze: true);
   }
 
   Map<String, Object?> toMap() => {
@@ -142,6 +149,7 @@ class Task {
         'updatedAt': updatedAt.millisecondsSinceEpoch,
         'isDeleted': isDeleted ? 1 : 0,
         'notifBase': notifBase,
+        'snoozedUntil': snoozedUntil?.millisecondsSinceEpoch,
       };
 
   static DateTime? _ms(Object? v) =>
@@ -162,5 +170,6 @@ class Task {
         updatedAt: _ms(m['updatedAt'])!,
         isDeleted: (m['isDeleted'] as int? ?? 0) == 1,
         notifBase: m['notifBase'] as int,
+        snoozedUntil: _ms(m['snoozedUntil']),
       );
 }

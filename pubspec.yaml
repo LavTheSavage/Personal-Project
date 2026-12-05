@@ -1,4 +1,4 @@
-name: lel
+name: nudge
 description: A quiet, offline-first task reminder.
 publish_to: none
 version: 1.0.0+1
@@ -16,8 +16,11 @@ dependencies:
   intl: ^0.19.0
   flutter_local_notifications: ^17.2.2
   timezone: ^0.9.4
-  flutter_timezone: ^5.1.1
+  flutter_timezone: ^2.1.0
   permission_handler: ^11.3.1
+  supabase_flutter: ^2.5.6
+  shared_preferences: ^2.2.3
+  home_widget: ^0.6.0
 
 dev_dependencies:
   flutter_test:

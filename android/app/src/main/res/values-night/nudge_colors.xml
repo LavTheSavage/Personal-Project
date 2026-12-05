@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nudge_widget_bg">#181B20</color>
+    <color name="nudge_widget_text">#ECEEF2</color>
+    <color name="nudge_widget_secondary">#9AA1AD</color>
+</resources>

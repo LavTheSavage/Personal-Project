@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
@@ -22,6 +24,7 @@ class TaskTile extends StatelessWidget {
     final p = Palette.of(context);
     final t = task;
     final color = p.forPriority(t.priority);
+    final snoozed = !t.done && t.isSnoozed;
     final meta = [
       if (showPriority) t.priority.label,
       t.category,
@@ -63,23 +66,34 @@ class TaskTile extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(meta,
-                              style:
-                                  TextStyle(fontSize: 14, color: p.secondary)),
+                              style: TextStyle(fontSize: 14, color: p.secondary)),
                         ),
                         if (t.repeat != Repeat.none) ...[
                           const SizedBox(width: 6),
                           Icon(Icons.repeat_rounded,
                               size: 14,
                               color: p.secondary,
-                              semanticLabel: t.repeat == Repeat.daily
-                                  ? 'Repeats daily'
-                                  : 'Repeats weekly'),
+                              semanticLabel:
+                                  t.repeat == Repeat.daily ? 'Repeats daily' : 'Repeats weekly'),
                         ],
                       ],
                     ),
                   ],
                 ),
               ),
+              if (snoozed) ...[
+                const SizedBox(width: 12),
+                Semantics(
+                  label: 'Snoozed, ${_minsLeft(t.snoozedUntil!)} minutes left',
+                  excludeSemantics: true,
+                  child: Row(children: [
+                    Icon(Icons.snooze_rounded, size: 16, color: p.secondary),
+                    const SizedBox(width: 4),
+                    Text('${_minsLeft(t.snoozedUntil!)} min',
+                        style: TextStyle(fontSize: 14, color: p.secondary)),
+                  ]),
+                ),
+              ],
             ],
           ),
         ),
@@ -87,6 +101,9 @@ class TaskTile extends StatelessWidget {
     );
   }
 }
+
+int _minsLeft(DateTime until) =>
+    math.max(1, (until.difference(DateTime.now()).inSeconds / 60).ceil());
 
 /// The completion ring doubles as the priority marker: colour carries the
 /// priority, and Immediate also gets a heavier stroke so it never relies on
@@ -118,8 +135,7 @@ class _Ring extends StatelessWidget {
           height: 48,
           child: Center(
             child: AnimatedContainer(
-              duration:
-                  reduce ? Duration.zero : const Duration(milliseconds: 160),
+              duration: reduce ? Duration.zero : const Duration(milliseconds: 160),
               width: 24,
               height: 24,
               decoration: BoxDecoration(
@@ -127,8 +143,7 @@ class _Ring extends StatelessWidget {
                 color: done ? color : Colors.transparent,
                 border: Border.all(color: color, width: strong ? 2.75 : 1.75),
               ),
-              child:
-                  done ? Icon(Icons.check_rounded, size: 16, color: bg) : null,
+              child: done ? Icon(Icons.check_rounded, size: 16, color: bg) : null,
             ),
           ),
         ),

@@ -123,8 +123,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     final tonightOk = DateTime.now().hour < 19;
 
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
@@ -142,8 +141,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                   Expanded(
                     child: Text(_isNew ? 'New task' : 'Task',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                   ),
                   TextButton(
                     style: TextButton.styleFrom(foregroundColor: p.content),
@@ -164,8 +162,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => setState(() {}),
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
                         hintText: 'What do you need to do?',
                         hintStyle: TextStyle(color: p.secondary),
@@ -184,6 +181,27 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                         border: InputBorder.none,
                       ),
                     ),
+                    if (widget.task?.isSnoozed == true)
+                      Row(
+                        children: [
+                          Icon(Icons.snooze_rounded, size: 18, color: p.secondary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Snoozed until ${TimeOfDay.fromDateTime(widget.task!.snoozedUntil!).format(context)}',
+                              style: TextStyle(fontSize: 15, color: p.secondary),
+                            ),
+                          ),
+                          TextButton(
+                            style: TextButton.styleFrom(foregroundColor: p.content),
+                            onPressed: () {
+                              ref.read(taskControllerProvider.notifier).cancelSnooze(widget.task!);
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('Cancel snooze'),
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: 12),
                     _Label('Priority', p),
                     Wrap(spacing: 8, runSpacing: 8, children: [
@@ -199,10 +217,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                     _Label('Category', p),
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       for (final c in categories)
-                        _Pill(
-                            label: c,
-                            selected: _category == c,
-                            onTap: () => _setCategory(c)),
+                        _Pill(label: c, selected: _category == c, onTap: () => _setCategory(c)),
                     ]),
                     const SizedBox(height: 20),
                     _Label('Due', p),
@@ -232,12 +247,10 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                         children: [
                           Expanded(
                             child: Text(dueLabel(_due!),
-                                style: TextStyle(
-                                    fontSize: 15, color: p.secondary)),
+                                style: TextStyle(fontSize: 15, color: p.secondary)),
                           ),
                           TextButton(
-                            style: TextButton.styleFrom(
-                                foregroundColor: p.content),
+                            style: TextButton.styleFrom(foregroundColor: p.content),
                             onPressed: () => setState(() => _due = null),
                             child: const Text('Clear'),
                           ),
@@ -299,17 +312,12 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(text,
-            style: TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w600, color: p.secondary)),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: p.secondary)),
       );
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill(
-      {required this.label,
-      required this.selected,
-      required this.onTap,
-      this.dot});
+  const _Pill({required this.label, required this.selected, required this.onTap, this.dot});
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -338,8 +346,7 @@ class _Pill extends StatelessWidget {
                     Container(
                         width: 8,
                         height: 8,
-                        decoration:
-                            BoxDecoration(color: dot, shape: BoxShape.circle)),
+                        decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
                     const SizedBox(width: 8),
                   ],
                   Text(label,
@@ -375,8 +382,7 @@ class _MenuRow<T> extends StatelessWidget {
     return PopupMenuButton<T>(
       onSelected: onSelected,
       itemBuilder: (_) => [
-        for (final e in options.entries)
-          PopupMenuItem<T>(value: e.key, child: Text(e.value)),
+        for (final e in options.entries) PopupMenuItem<T>(value: e.key, child: Text(e.value)),
       ],
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
@@ -384,8 +390,7 @@ class _MenuRow<T> extends StatelessWidget {
           children: [
             Text(label, style: const TextStyle(fontSize: 16)),
             const Spacer(),
-            Text(options[current] ?? '',
-                style: TextStyle(fontSize: 16, color: p.secondary)),
+            Text(options[current] ?? '', style: TextStyle(fontSize: 16, color: p.secondary)),
             Icon(Icons.unfold_more_rounded, size: 20, color: p.secondary),
           ],
         ),

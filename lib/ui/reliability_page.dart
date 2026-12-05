@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../services/notification_service.dart';
+import '../services/sync_service.dart';
 import '../theme.dart';
+import 'sync_page.dart';
 
 class ReliabilityPage extends StatefulWidget {
   const ReliabilityPage({super.key});
@@ -10,8 +12,7 @@ class ReliabilityPage extends StatefulWidget {
   State<ReliabilityPage> createState() => _ReliabilityPageState();
 }
 
-class _ReliabilityPageState extends State<ReliabilityPage>
-    with WidgetsBindingObserver {
+class _ReliabilityPageState extends State<ReliabilityPage> with WidgetsBindingObserver {
   ReliabilityStatus? _s;
 
   @override
@@ -51,20 +52,26 @@ class _ReliabilityPageState extends State<ReliabilityPage>
       appBar: AppBar(
         backgroundColor: p.bg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Reminders',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: s == null
           ? const SizedBox.shrink()
           : ListView(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
               children: [
+                if (SyncService.enabled) ...[
+                  _SyncRow(onTap: () async {
+                    await Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const SyncPage()));
+                    if (mounted) setState(() {});
+                  }),
+                  const SizedBox(height: 24),
+                ],
                 Text(
                   'Android can silence apps to save battery. These settings make '
-                  'sure your reminders arrive on time. Lel does nothing in the '
+                  'sure your reminders arrive on time. Nudge does nothing in the '
                   'background between reminders, so the battery cost is negligible.',
-                  style:
-                      TextStyle(fontSize: 16, height: 1.4, color: p.secondary),
+                  style: TextStyle(fontSize: 16, height: 1.4, color: p.secondary),
                 ),
                 const SizedBox(height: 16),
                 _Item(
@@ -75,30 +82,26 @@ class _ReliabilityPageState extends State<ReliabilityPage>
                 ),
                 _Item(
                   title: 'Exact timing',
-                  detail:
-                      'Lets Immediate and High reminders fire on the minute.',
+                  detail: 'Lets Immediate and High reminders fire on the minute.',
                   ok: s.exact,
                   onTap: () => _ask(Permission.scheduleExactAlarm),
                 ),
                 _Item(
                   title: 'Unrestricted battery',
-                  detail:
-                      'Stops the system from delaying or dropping reminders.',
+                  detail: 'Stops the system from delaying or dropping reminders.',
                   ok: s.battery,
                   onTap: () => _ask(Permission.ignoreBatteryOptimizations),
                 ),
                 const SizedBox(height: 24),
                 Text(
                   'On Xiaomi, Oppo, Vivo and some Samsung phones, also allow '
-                  'Autostart or background activity for Lel in system settings.',
-                  style:
-                      TextStyle(fontSize: 15, height: 1.4, color: p.secondary),
+                  'Autostart or background activity for Nudge in system settings.',
+                  style: TextStyle(fontSize: 15, height: 1.4, color: p.secondary),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   style: TextButton.styleFrom(
-                      foregroundColor: p.content,
-                      alignment: Alignment.centerLeft),
+                      foregroundColor: p.content, alignment: Alignment.centerLeft),
                   onPressed: openAppSettings,
                   child: const Text('Open app settings'),
                 ),
@@ -109,11 +112,7 @@ class _ReliabilityPageState extends State<ReliabilityPage>
 }
 
 class _Item extends StatelessWidget {
-  const _Item(
-      {required this.title,
-      required this.detail,
-      required this.ok,
-      required this.onTap});
+  const _Item({required this.title, required this.detail, required this.ok, required this.onTap});
   final String title, detail;
   final bool ok;
   final VoidCallback onTap;
@@ -132,12 +131,9 @@ class _Item extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w500)),
+                    Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 2),
-                    Text(detail,
-                        style: TextStyle(fontSize: 14, color: p.secondary)),
+                    Text(detail, style: TextStyle(fontSize: 14, color: p.secondary)),
                   ],
                 ),
               ),
@@ -146,8 +142,7 @@ class _Item extends StatelessWidget {
                   ? Row(children: [
                       Icon(Icons.check_rounded, size: 20, color: p.secondary),
                       const SizedBox(width: 4),
-                      Text('On',
-                          style: TextStyle(fontSize: 15, color: p.secondary)),
+                      Text('On', style: TextStyle(fontSize: 15, color: p.secondary)),
                     ])
                   : FilledButton(
                       style: FilledButton.styleFrom(
@@ -162,6 +157,39 @@ class _Item extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SyncRow extends StatelessWidget {
+  const _SyncRow({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Sync across devices',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
+                  Text(SyncService.instance.email ?? 'Off',
+                      style: TextStyle(fontSize: 14, color: p.secondary)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.secondary),
+          ],
+        ),
+      ),
     );
   }
 }
