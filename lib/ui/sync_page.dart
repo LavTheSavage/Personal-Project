@@ -70,8 +70,10 @@ class _SyncPageState extends ConsumerState<SyncPage> {
         filled: true,
         fillColor: p.fill,
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       );
 
   @override
@@ -85,7 +87,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
       appBar: AppBar(
         backgroundColor: p.bg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Sync', style: TextStyle(fontWeight: FontWeight.w600)),
+        title:
+            const Text('Sync', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -93,7 +96,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
           if (!signedIn) ...[
             Text(
               'Optional. Sign in on each phone to keep the same tasks on all of them. '
-              'Nudge works fully without an account.',
+              'lel works fully without an account.',
               style: body,
             ),
             const SizedBox(height: 20),
@@ -123,17 +126,19 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                  foregroundColor: p.content, minimumSize: const Size.fromHeight(48)),
+                  foregroundColor: p.content,
+                  minimumSize: const Size.fromHeight(48)),
               onPressed: ready && !_busy ? _create : null,
               child: const Text('Create account'),
             ),
           ] else ...[
             Text(_svc.email ?? '',
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Text(
               'Reminders are scheduled on each phone separately. A phone picks up '
-              'new tasks when Nudge is opened on it.',
+              'new tasks when lel is opened on it.',
               style: body,
             ),
             const SizedBox(height: 20),
@@ -147,7 +152,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
             ),
             TextButton(
               style: TextButton.styleFrom(
-                  foregroundColor: p.content, minimumSize: const Size.fromHeight(48)),
+                  foregroundColor: p.content,
+                  minimumSize: const Size.fromHeight(48)),
               onPressed: _busy ? null : _signOut,
               child: const Text('Sign out'),
             ),

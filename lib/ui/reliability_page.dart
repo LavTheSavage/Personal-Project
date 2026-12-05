@@ -69,7 +69,7 @@ class _ReliabilityPageState extends State<ReliabilityPage> with WidgetsBindingOb
                 ],
                 Text(
                   'Android can silence apps to save battery. These settings make '
-                  'sure your reminders arrive on time. Nudge does nothing in the '
+                  'sure your reminders arrive on time. lel does nothing in the '
                   'background between reminders, so the battery cost is negligible.',
                   style: TextStyle(fontSize: 16, height: 1.4, color: p.secondary),
                 ),
@@ -95,7 +95,7 @@ class _ReliabilityPageState extends State<ReliabilityPage> with WidgetsBindingOb
                 const SizedBox(height: 24),
                 Text(
                   'On Xiaomi, Oppo, Vivo and some Samsung phones, also allow '
-                  'Autostart or background activity for Nudge in system settings.',
+                  'Autostart or background activity for lel in system settings.',
                   style: TextStyle(fontSize: 15, height: 1.4, color: p.secondary),
                 ),
                 const SizedBox(height: 8),

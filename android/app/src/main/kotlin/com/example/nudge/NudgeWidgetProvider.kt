@@ -1,4 +1,4 @@
-package com.example.nudge // must match the package line in your MainActivity.kt
+package com.example.lel
 
 import android.appwidget.AppWidgetManager
 import android.content.Context

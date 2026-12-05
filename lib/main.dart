@@ -24,16 +24,16 @@ Future<void> main() async {
   }
   runApp(ProviderScope(
     overrides: [repositoryProvider.overrideWithValue(repo)],
-    child: const NudgeApp(),
+    child: const LelApp(),
   ));
 }
 
-class NudgeApp extends StatelessWidget {
-  const NudgeApp({super.key});
+class LelApp extends StatelessWidget {
+  const LelApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Nudge',
+        title: 'lel',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
